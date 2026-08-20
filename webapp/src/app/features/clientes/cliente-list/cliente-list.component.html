@@ -1,0 +1,45 @@
+<div class="container">
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2>Clientes</h2>
+      <a class="btn" routerLink="/clientes/nuevo">+ Nuevo cliente</a>
+    </div>
+
+    @if (cargando()) {
+      <p>Cargando...</p>
+    } @else if (clientes().length === 0) {
+      <p class="empty">No hay clientes registrados todavía.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Identificación</th>
+            <th>Nombres</th>
+            <th>Apellidos</th>
+            <th>Tipo</th>
+            <th>Celular</th>
+            <th>Correo</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cliente of clientes(); track cliente.identificacion) {
+            <tr>
+              <td>{{ cliente.identificacion }}</td>
+              <td>{{ cliente.nombres }}</td>
+              <td>{{ cliente.apellidos }}</td>
+              <td>{{ cliente.tipoIdentificacion }}</td>
+              <td>{{ cliente.numeroCelular }}</td>
+              <td>{{ cliente.correoElectronico }}</td>
+              <td class="actions">
+                <a class="btn small secondary" [routerLink]="['/consulta']" [queryParams]="{ identificacion: cliente.identificacion }">Ver</a>
+                <a class="btn small secondary" [routerLink]="['/clientes', cliente.identificacion, 'editar']">Editar</a>
+                <button type="button" class="btn small danger" (click)="eliminar(cliente)">Eliminar</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

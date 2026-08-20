@@ -1,0 +1,65 @@
+<div class="container">
+  <div class="card">
+    <h2>Contratar servicio</h2>
+
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+      <div class="field">
+        <label for="identificacion">Identificación del cliente *</label>
+        <input
+          id="identificacion"
+          formControlName="identificacion"
+          [class.invalid]="form.controls.identificacion.touched && estadoCliente() === 'no-encontrado'"
+          maxlength="20"
+        />
+        @switch (estadoCliente()) {
+          @case ('buscando') {
+            <span class="hint">Buscando cliente...</span>
+          }
+          @case ('encontrado') {
+            <span class="hint ok">
+              Cliente encontrado: {{ clienteEncontrado()?.nombres }} {{ clienteEncontrado()?.apellidos }}
+            </span>
+          }
+          @case ('no-encontrado') {
+            <span class="hint warn">
+              Este cliente no existe. Debe registrarlo primero en
+              <a routerLink="/clientes/nuevo">Nuevo cliente</a>.
+            </span>
+          }
+        }
+      </div>
+
+      <div class="field">
+        <label for="servicio">Servicio *</label>
+        <select id="servicio" formControlName="servicio">
+          <option value="" disabled>Seleccione...</option>
+          @for (nombre of serviciosDisponibles; track nombre) {
+            <option [value]="nombre">{{ nombre }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="fechaInicio">Fecha de inicio *</label>
+        <input id="fechaInicio" type="date" formControlName="fechaInicio" />
+      </div>
+
+      <div class="field">
+        <label for="ultimaFacturacion">Última facturación *</label>
+        <input id="ultimaFacturacion" type="date" formControlName="ultimaFacturacion" />
+      </div>
+
+      <div class="field">
+        <label for="ultimoPago">Último pago</label>
+        <input id="ultimoPago" type="number" min="0" formControlName="ultimoPago" />
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn" [disabled]="guardando() || estadoCliente() !== 'encontrado'">
+          {{ guardando() ? 'Guardando...' : 'Contratar servicio' }}
+        </button>
+        <a class="btn secondary" routerLink="/consulta">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
