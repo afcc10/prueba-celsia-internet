@@ -1,0 +1,6 @@
+@CelsiaInternet.Api_HostAddress = http://localhost:5242
+
+GET {{CelsiaInternet.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
