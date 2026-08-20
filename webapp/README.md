@@ -1,59 +1,60 @@
-# Webapp
+# Celsia Internet · Webapp
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.5.
+Frontend en **Angular** (standalone components, Reactive Forms) para la captura de
+clientes y contratación de servicios del portafolio de internet.
 
-## Development server
+## Estructura
 
-To start a local development server, run:
-
-```bash
-ng serve
+```
+webapp/
+├── Dockerfile
+├── docker-compose.yml
+├── nginx.conf
+└── src/app/
+    ├── core/models/       # Cliente, Servicio, catálogos (tipos de identificación, servicios)
+    ├── core/services/     # ClienteService, ServicioService (HttpClient)
+    ├── features/clientes/ # Listado + formulario alta/edición
+    ├── features/servicios/# Formulario de contratación de servicio
+    ├── features/consulta/ # Consulta por identificación + edición/eliminación de servicios
+    └── shared/            # Notificaciones y manejo de errores de la API
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Cómo ejecutar
 
-## Code scaffolding
+### Opción A: Docker Compose (recomendado)
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Requiere que la API esté corriendo (ver `../api/README.md`) y publicada en
+`http://localhost:8080` — la URL de la API queda embebida en el build de producción
+(`src/environments/environment.prod.ts`).
 
 ```bash
-ng generate --help
+cd webapp
+docker compose up -d --build
 ```
 
-## Building
+La aplicación queda disponible en `http://localhost:4200` (Nginx sirviendo el build
+de producción, con fallback de rutas para el router de Angular).
 
-To build the project run:
+### Opción B: local (sin Docker)
+
+Requiere Node.js 22+.
 
 ```bash
-ng build
+cd webapp
+npm install
+npm start   # ng serve, http://localhost:4200
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Por defecto apunta a `http://localhost:8080/api` (`src/environments/environment.ts`).
 
-## Running unit tests
+## Funcionalidad
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- **Clientes**: listado, alta, edición y eliminación (`/clientes`).
+- **Contratar servicio** (`/servicios/nuevo`): valida en vivo que el cliente exista
+  antes de habilitar el envío (integridad referencial).
+- **Consulta** (`/consulta`): busca por número de identificación, muestra los datos
+  del cliente y sus servicios contratados, con edición/eliminación inline.
+- Validaciones de formulario reactivo espejo de las del backend (campos obligatorios,
+  catálogos cerrados vía `<select>`, formatos de fecha/correo).
+- Mensajes de error de la API (incluido `"El registro ya existe"`) se muestran en un
+  banner de notificación centralizado.
