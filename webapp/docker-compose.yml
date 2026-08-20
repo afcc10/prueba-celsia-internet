@@ -1,0 +1,14 @@
+services:
+  webapp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: celsia-webapp
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

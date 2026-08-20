@@ -54,6 +54,11 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Aplica migraciones pendientes al iniciar. Simplifica el despliegue en Docker
+// (no requiere un paso manual de `dotnet ef database update`). Con reintentos porque,
+// aunque el healthcheck de MySQL ya pasó, el motor puede tardar unos segundos más en aceptar conexiones.
+await MigrateDatabaseAsync(app.Services, app.Logger);
+
 app.UseSwagger();
 app.UseSwaggerUI(options =>
 {
@@ -69,3 +74,24 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+static async Task MigrateDatabaseAsync(IServiceProvider services, ILogger logger)
+{
+    using var scope = services.CreateScope();
+    var context = scope.ServiceProvider.GetRequiredService<CelsiaDbContext>();
+
+    const int maxIntentos = 5;
+    for (var intento = 1; intento <= maxIntentos; intento++)
+    {
+        try
+        {
+            await context.Database.MigrateAsync();
+            return;
+        }
+        catch (Exception ex) when (intento < maxIntentos)
+        {
+            logger.LogWarning(ex, "Intento {Intento}/{Max} de migración fallido, reintentando...", intento, maxIntentos);
+            await Task.Delay(TimeSpan.FromSeconds(3));
+        }
+    }
+}

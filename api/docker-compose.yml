@@ -1,0 +1,49 @@
+services:
+  db:
+    image: mysql:8
+    container_name: celsia-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: celsia_internet
+      MYSQL_USER: celsia
+      MYSQL_PASSWORD: celsia_pass
+      MYSQL_ROOT_PASSWORD: celsia_root_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - celsia_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pcelsia_root_pass"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: celsia-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__CelsiaDb: "Server=db;Port=3306;Database=celsia_internet;User=celsia;Password=celsia_pass;"
+      FrontendOrigins__0: "http://localhost:4200"
+    ports:
+      - "8080:8080"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  celsia_db_data:
