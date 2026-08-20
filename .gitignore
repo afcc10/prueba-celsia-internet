@@ -1,0 +1,19 @@
+# .NET
+api/**/bin/
+api/**/obj/
+*.user
+
+# Angular / Node
+webapp/node_modules/
+webapp/dist/
+webapp/.angular/
+npm-debug.log*
+
+# IDE
+.vs/
+.vscode/
+*.suo
+
+# OS
+.DS_Store
+Thumbs.db
